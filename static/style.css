@@ -1,0 +1,150 @@
+
+/* WE ARENT DEVS — GLOBAL ANIMATIONS */
+
+:root {
+    --accent: #9b75ff;
+    --bg: #09090d;
+    --surface: #14141c;
+    --border: #292936;
+}
+
+/* Global smoothness */
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% -20%, #35205d 0%, transparent 55%),
+        var(--bg);
+    color: #f5f5f7;
+    animation: pageEnter 0.55s ease both;
+}
+
+/* Page entrance */
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Navigation */
+header, nav {
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+nav a {
+    transition: color 0.25s ease;
+}
+
+nav a:hover {
+    color: var(--accent);
+}
+
+/* Cards */
+.script-card,
+.card,
+.panel {
+    transition:
+        transform 0.3s cubic-bezier(.2,.8,.2,1),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.script-card:hover,
+.card:hover,
+.panel:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 35px #0006;
+}
+
+/* Buttons */
+button,
+.btn {
+    transition:
+        transform 0.2s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+button:hover,
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px #9b75ff33;
+}
+
+button:active,
+.btn:active {
+    transform: scale(0.96);
+}
+
+/* Inputs */
+input,
+textarea,
+select {
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px #9b75ff22;
+    outline: none;
+}
+
+/* Images */
+img {
+    transition: opacity 0.3s ease;
+}
+
+/* Scroll reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+        opacity 0.6s ease,
+        transform 0.6s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Loading effect */
+.loading {
+    animation: pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+/* Selection */
+::selection {
+    background: #9b75ff66;
+    color: white;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
