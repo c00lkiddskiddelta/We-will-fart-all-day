@@ -3,11 +3,12 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from datetime import datetime
 from html import escape
+import json
 
 app = FastAPI(
     title="We-Will-Fart-All-Day",
     description="Scripts and projects showcase",
-    version="2.0.0"
+    version="2.1.0"
 )
 
 SCRIPTS = [
@@ -16,21 +17,24 @@ SCRIPTS = [
         "description": "A character morph with animation support.",
         "version": "BETA 43",
         "status": "Updated",
-        "category": "Avatar"
+        "category": "Avatar",
+        "loader": 'loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-c00lkidd-morph-Beta-CLIENT-234701"))()'
     },
     {
         "name": "Quran Player V4",
         "description": "A Quran player with surah playback.",
         "version": "V4",
         "status": "Complete",
-        "category": "Utility"
+        "category": "Utility",
+        "loader": 'loadstring(game:HttpGet("https://raw.githubusercontent.com/c00lkiddskiddelta/Quran-Obfuscated/refs/heads/main/Quran%20Obfuscated.lua"))()'
     },
     {
         "name": "Animation Logger",
         "description": "A tool for exploring character animations.",
         "version": "V1",
         "status": "Development",
-        "category": "Tools"
+        "category": "Tools",
+        "loader": None
     }
 ]
 
@@ -40,19 +44,36 @@ async def home():
     cards = ""
 
     for script in SCRIPTS:
+        name = escape(script["name"])
+        description = escape(script["description"])
+        version = escape(script["version"])
+        category = escape(script["category"])
+        status = escape(script["status"])
+
+        if script["loader"]:
+            button = f"""
+            <button onclick='copyLoader({json.dumps(script["loader"])})'>
+                Copy loadstring
+            </button>
+            """
+        else:
+            button = """
+            <button onclick="copyName('Animation Logger')">
+                Copy name
+            </button>
+            """
+
         cards += f"""
         <article class="script-card">
             <div class="card-top">
-                <span class="category">{escape(script['category'])}</span>
-                <span class="status">{escape(script['status'])}</span>
+                <span class="category">{category}</span>
+                <span class="status">{status}</span>
             </div>
-            <h2>{escape(script['name'])}</h2>
-            <p>{escape(script['description'])}</p>
+            <h2>{name}</h2>
+            <p>{description}</p>
             <div class="card-bottom">
-                <span>{escape(script['version'])}</span>
-                <button onclick="copyName('{escape(script['name'])}')">
-                    Copy name
-                </button>
+                <span>{version}</span>
+                {button}
             </div>
         </article>
         """
@@ -174,6 +195,20 @@ async def home():
                 color: #666;
                 border-top: 1px solid #252530;
             }}
+            #toast {{
+                position: fixed;
+                bottom: 25px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #242333;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 10px;
+                opacity: 0;
+                transition: opacity .2s;
+                pointer-events: none;
+            }}
+            #toast.show {{ opacity: 1; }}
         </style>
     </head>
     <body>
@@ -203,6 +238,8 @@ async def home():
             </div>
         </main>
 
+        <div id="toast">Copied to clipboard</div>
+
         <footer>
             Python powered • {datetime.now().year}
         </footer>
@@ -216,8 +253,34 @@ async def home():
                 }});
             }}
 
+            async function copyText(text) {{
+                try {{
+                    await navigator.clipboard.writeText(text);
+                    showToast("Copied to clipboard");
+                }} catch (error) {{
+                    const area = document.createElement("textarea");
+                    area.value = text;
+                    document.body.appendChild(area);
+                    area.select();
+                    const success = document.execCommand("copy");
+                    area.remove();
+                    showToast(success ? "Copied to clipboard" : "Copy failed");
+                }}
+            }}
+
+            function copyLoader(loader) {{
+                copyText(loader);
+            }}
+
             function copyName(name) {{
-                navigator.clipboard.writeText(name);
+                copyText(name);
+            }}
+
+            function showToast(message) {{
+                const toast = document.getElementById("toast");
+                toast.textContent = message;
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 1800);
             }}
         </script>
     </body>
@@ -227,7 +290,10 @@ async def home():
 
 @app.get("/api/scripts")
 async def get_scripts():
-    return {"scripts": SCRIPTS, "count": len(SCRIPTS)}
+    return {
+        "scripts": SCRIPTS,
+        "count": len(SCRIPTS)
+    }
 
 
 @app.get("/api/status")
@@ -235,5 +301,6 @@ async def status():
     return {
         "status": "online",
         "project": "We-Will-Fart-All-Day",
+        "version": app.version,
         "time": datetime.now().isoformat()
     }
