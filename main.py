@@ -10,7 +10,7 @@ app = FastAPI(
     description="Scripts and projects showcase",
     version="2.1.0"
 )
-
+app.mount("/static", StaticFiles(directory="static"), name="static")
 SCRIPTS = [
     {
         "name": "c00lkidd Morph",
